@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Torneo Natalizio di Chimica — LIM Liceo Scientifico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Mountains+of+Christmas:wght@700&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #06231c;
+      --bg-secondary: #123b2e;
+      --panel-bg: rgba(8, 38, 30, 0.88);
+      --panel-border: rgba(250, 204, 21, 0.55);
+      --surface-bg: rgba(255, 255, 255, 0.06);
+      --surface-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent-gold: #f5c451;
+      --accent-red: #dc2626;
+      --accent-green: #16a34a;
+      --garland-opacity: 1;
+    }
+
+    body.theme-light {
+      --bg-primary: #eef4f7;
+      --bg-secondary: #dce8ee;
+      --panel-bg: rgba(255, 255, 255, 0.95);
+      --panel-border: rgba(180, 125, 20, 0.38);
+      --surface-bg: rgba(15, 23, 42, 0.05);
+      --surface-border: rgba(15, 23, 42, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-gold: #b45309;
+      --accent-red: #b91c1c;
+      --accent-green: #15803d;
+    }
+
+    body.theme-lab {
+      --bg-primary: #071318;
+      --bg-secondary: #0d2229;
+      --panel-bg: rgba(15, 36, 44, 0.90);
+      --accent-gold: #38bdf8;
+      --accent-red: #e11d48;
+      --accent-green: #0d9488;
+      --panel-border: rgba(56, 189, 248, 0.45);
+      --garland-opacity: 0;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+    input { user-select: text; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(250,204,21,.22), transparent 34%),
+        radial-gradient(circle at 90% 10%, rgba(225,29,72,.24), transparent 38%),
+        linear-gradient(145deg, var(--bg-primary), var(--bg-secondary));
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body.lim-expanded-fs {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      overflow-y: auto; z-index: 9000;
+    }
+
+    .font-royal { font-family: 'Mountains of Christmas', 'Cinzel', serif; letter-spacing: .02em; }
+    .font-mono-chem { font-family: 'JetBrains Mono', monospace; }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .32);
+    }
+
+    .inner-surface {
+      background: var(--surface-bg);
+      border: 1.5px solid var(--surface-border);
+    }
+
+    .garland-strip {
+      height: 18px;
+      background:
+        radial-gradient(circle at 14px 10px, #fde047 0 5px, transparent 8px),
+        radial-gradient(circle at 46px 10px, #fb7185 0 5px, transparent 8px),
+        radial-gradient(circle at 78px 10px, #34d399 0 5px, transparent 8px),
+        radial-gradient(circle at 110px 10px, #38bdf8 0 5px, transparent 8px),
+        linear-gradient(180deg, #14532d, #166534);
+      background-size: 128px 18px, 128px 18px, 128px 18px, 128px 18px, auto;
+      opacity: var(--garland-opacity);
+      animation: twinkle 1.6s ease-in-out infinite alternate;
+      transition: opacity 0.3s ease;
+    }
+    @keyframes twinkle { from { filter: brightness(.92); } to { filter: brightness(1.25); } }
+
+    .lim-btn {
+      transition: transform 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+      border-radius: 999px;
+      min-height: 40px;
+      touch-action: manipulation;
+    }
+    .lim-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .lim-btn:active:not(:disabled) { transform: scale(0.97); }
+    .lim-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .lim-input {
+      background: var(--surface-bg);
+      border: 2px solid var(--surface-border);
+      color: var(--text-main);
+    }
+    .lim-input:focus { border-color: var(--accent-gold); outline: none; }
+
+    .perspective-1000 { perspective: 1000px; }
+    .card-3d {
+      position: relative; transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-3d.flipped { transform: rotateY(180deg); }
+    .card-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .card-back { transform: rotateY(180deg); }
+
+    @keyframes popIn { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.25s ease forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.36s ease-in-out; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 0 20px 4px rgba(250, 204, 21, 0.28); }
+    }
+    .active-team-glow { animation: pulseGlow 2.2s infinite; border-color: #facc15 !important; }
+  </style>
+</head>
+<body class="theme-dark">
+  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <div class="garland-strip w-full"></div>
+
+  <div id="lim-root" class="relative z-10 max-w-[1400px] mx-auto px-3 sm:px-5 py-3 flex flex-col gap-3 min-h-screen">
+
+    <!-- HEADER REGIA LIM -->
+    <header class="glass-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brand-badge" class="w-11 h-11 rounded-full bg-white text-slate-900 border-2 border-amber-300 shadow-lg flex items-center justify-center font-black text-base shrink-0">
+          AG
+        </div>
+        <div>
+          <h1 class="font-royal text-2xl sm:text-3xl font-bold leading-none text-amber-300">
+            Torneo Natalizio di Chimica
+          </h1>
+          <p class="text-xs text-slate-300 font-semibold">Liceo Scientifico • Modalità LIM Interattiva</p>
+        </div>
+      </div>
+
+      <!-- Controlli Regia -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inner-surface rounded-full px-3 py-1 flex items-center gap-2 font-mono-chem font-bold text-sm">
+          <span>⏱</span>
+          <span id="timer-display">45</span>s
+          <button id="btn-timer-toggle" class="lim-btn px-2.5 py-0.5 text-xs bg-emerald-600 text-white">▶</button>
+          <button id="btn-timer-reset" class="lim-btn px-2.5 py-0.5 text-xs bg-white/10">↻</button>
+        </div>
+
+        <button id="btn-theme" class="lim-btn px-3 py-1.5 inner-surface text-xs sm:text-sm font-bold">🎨 Tema: Gala</button>
+        <button id="btn-audio" class="lim-btn px-3 py-1.5 inner-surface text-xs sm:text-sm font-bold">🔊 Audio ON</button>
+        <button id="btn-fullscreen" class="lim-btn px-3 py-1.5 inner-surface text-xs sm:text-sm font-bold">⛶ Schermo intero</button>
+        <button id="btn-podio" class="lim-btn px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-xs sm:text-sm">🏆 Podio</button>
+      </div>
+    </header>
+
+    <!-- BARRA SQUADRE -->
+    <section class="glass-panel p-3 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs uppercase tracking-widest font-bold text-amber-300">Punteggio Squadre (clicca per selezionare il turno)</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-lock-names" class="lim-btn px-3 py-1 inner-surface text-xs font-bold">🔓 Nomi Sbloccati</button>
+          <button id="btn-add-team" class="lim-btn px-3 py-1 inner-surface text-xs font-bold">＋ Squadra</button>
+          <button id="btn-reset-scores" class="lim-btn px-3 py-1 bg-rose-600/30 border border-rose-400/50 text-rose-200 text-xs font-bold">↺ Azzera punti</button>
+        </div>
+      </div>
+      <div id="teams-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- NAVIGAZIONE SFIDE -->
+    <nav class="flex flex-wrap items-center gap-2">
+      <button data-tab="identikit" class="tab-btn lim-btn px-4 py-2 font-extrabold text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-lg">
+        🔍 1. Identikit (Z=1–36)
+      </button>
+      <button data-tab="quiz" class="tab-btn lim-btn px-4 py-2 font-bold text-sm inner-surface">
+        ⚡ 2. Quiz Lampo
+      </button>
+      <button data-tab="flashcards" class="tab-btn lim-btn px-4 py-2 font-bold text-sm inner-surface">
+        🃏 3. Flash Card 3D
+      </button>
+      <button data-tab="memory" class="tab-btn lim-btn px-4 py-2 font-bold text-sm inner-surface">
+        🎄 4. Memory Simboli
+      </button>
+    </nav>
+
+    <!-- AREA CONTENUTO PRINCIPALE -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- TAB 1: IDENTIKIT ELEMENTO MISTERIOSO (Z = 1..36) -->
+      <section id="tab-identikit" class="tab-panel flex flex-col gap-4">
+        <div id="elemento-indizi-box" class="glass-panel p-4 sm:p-6 flex flex-col gap-4 max-w-4xl mx-auto w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Identikit • Elementi Z = 1–36</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">Indovina l'elemento chimico</h2>
+            </div>
+            <div class="inner-surface px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono-chem font-bold text-amber-300">
+              Scheda <span id="scheda-attuale-num">1</span>/<span id="scheda-totale-num">36</span>
+              <span class="mx-1.5 opacity-50">|</span>
+              Indizio <span id="indizio-attuale-num">1</span>/<span id="indizio-totale-num">3</span>
+              <span class="mx-1.5 opacity-50">|</span>
+              Vale <span id="punti-disponibili">3</span> pt
+            </div>
+          </div>
+
+          <div id="indizio-testo-box" class="inner-surface rounded-2xl p-4 sm:p-5 text-base sm:text-xl leading-relaxed font-semibold">
+            Caricamento indizio...
+          </div>
+
+          <div id="indizi-svelati-lista" class="hidden flex-col gap-2">
+            <span class="text-xs uppercase tracking-wider text-slate-300 font-bold">Indizi già svelati:</span>
+            <ul id="indizi-svelati-ul" class="flex flex-col gap-1.5 text-sm text-slate-300"></ul>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="input-nome-elemento"
+              type="text"
+              autocomplete="off"
+              placeholder="Scrivi il nome dell'elemento (es. Ossigeno, Ferro, Rame...)"
+              class="lim-input flex-1 px-4 py-3 rounded-xl text-base sm:text-lg font-semibold"
+            />
+            <button id="btn-verifica-elemento" type="button" class="lim-btn px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-extrabold text-sm sm:text-base shadow-lg">
+              ✓ Verifica
+            </button>
+            <button id="btn-prossimo-indizio" type="button" class="lim-btn px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg">
+              → Indizio successivo
+            </button>
+          </div>
+
+          <div id="feedback-elemento" class="hidden rounded-xl p-3.5 text-sm sm:text-base font-bold"></div>
+
+          <div id="assegna-punti-box" class="hidden inner-surface rounded-xl p-3 flex-wrap items-center gap-2">
+            <span class="text-xs uppercase tracking-wider text-amber-300 font-bold mr-1">
+              Assegna +<span id="punti-da-assegnare">3</span> pt a:
+            </span>
+            <div id="assegna-punti-bottoni" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-svela-soluzione" type="button" class="lim-btn px-4 py-2 inner-surface text-xs sm:text-sm font-bold text-amber-300">👁 Svela elemento</button>
+              <button id="btn-mischia-elementi" type="button" class="lim-btn px-4 py-2 inner-surface text-xs sm:text-sm font-bold">🔀 Mescola mazzo</button>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-prec-elemento" type="button" class="lim-btn px-4 py-2 inner-surface text-xs sm:text-sm font-bold">◀ Prec.</button>
+              <button id="btn-nuovo-elemento" type="button" class="lim-btn px-4 py-2 bg-indigo-600 text-white text-xs sm:text-sm font-bold">Prossimo elemento ▶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUIZ LAMPO -->
+      <section id="tab-quiz" class="tab-panel hidden flex-col gap-4">
+        <div class="glass-panel p-4 sm:p-6 flex flex-col gap-4 max-w-4xl mx-auto w-full">
+          <div class="flex items-center justify-between border-b border-white/15 pb-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Sfida Rapida</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">Quiz Lampo di Chimica</h2>
+            </div>
+            <div class="inner-surface px-3.5 py-1.5 rounded-full font-mono-chem text-sm font-bold text-amber-300">
+              Domanda <span id="quiz-idx">1</span>/<span id="quiz-tot">8</span>
+            </div>
+          </div>
+          <div id="quiz-question" class="inner-surface rounded-2xl p-5 text-lg sm:text-2xl font-bold leading-snug"></div>
+          <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="quiz-feedback" class="hidden rounded-xl p-3.5 font-bold text-sm sm:text-base"></div>
+          <div class="flex justify-end pt-2">
+            <button id="btn-quiz-next" class="lim-btn px-5 py-2.5 bg-indigo-600 text-white font-bold text-sm">Prossima domanda ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FLASH CARD 3D -->
+      <section id="tab-flashcards" class="tab-panel hidden flex-col gap-4">
+        <div class="glass-panel p-4 sm:p-6 flex flex-col items-center gap-4 max-w-3xl mx-auto w-full">
+          <div class="w-full flex items-center justify-between border-b border-white/15 pb-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Ripasso Interattivo</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">Flash Card 3D degli Elementi</h2>
+            </div>
+            <span id="fc-counter" class="inner-surface px-3 py-1 rounded-full font-mono-chem text-sm font-bold text-amber-300">1/12</span>
+          </div>
+
+          <div class="perspective-1000 w-full max-w-xl h-64 cursor-pointer" id="fc-wrapper">
+            <div id="fc-card" class="card-3d w-full h-full">
+              <div class="card-face absolute inset-0 inner-surface rounded-3xl flex flex-col items-center justify-center p-6 text-center border-2 border-amber-400/50">
+                <span class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-2">Simbolo Chimico</span>
+                <div id="fc-front" class="font-mono-chem text-6xl font-black"></div>
+                <span class="text-xs text-slate-300 mt-4">Tocca la carta per girarla ↻</span>
+              </div>
+              <div class="card-face card-back absolute inset-0 bg-emerald-900/90 border-2 border-emerald-400 rounded-3xl flex flex-col items-center justify-center p-6 text-center">
+                <div id="fc-back-title" class="text-3xl font-black text-amber-300 mb-2"></div>
+                <div id="fc-back-desc" class="text-base sm:text-lg font-medium text-white"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button id="btn-fc-prev" class="lim-btn px-5 py-2.5 inner-surface font-bold">◀ Precedente</button>
+            <button id="btn-fc-next" class="lim-btn px-5 py-2.5 bg-indigo-600 text-white font-bold">Successiva ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MEMORY SIMBOLI -->
+      <section id="tab-memory" class="tab-panel hidden flex-col gap-4">
+        <div class="glass-panel p-4 sm:p-6 flex flex-col gap-4 max-w-4xl mx-auto w-full">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Abbina Simbolo e Nome</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold">Memory Natalizio 3D</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="inner-surface px-3 py-1 rounded-full font-mono-chem text-sm font-bold text-amber-300">Coppie: <span id="mem-matches">0</span>/8</span>
+              <button id="btn-mem-reset" class="lim-btn px-4 py-1.5 bg-emerald-600 text-white font-bold text-xs sm:text-sm">↻ Nuova partita</button>
+            </div>
+          </div>
+          <div id="memory-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL PODIO -->
+  <div id="podio-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md items-center justify-center p-4">
+    <div class="glass-panel max-w-2xl w-full p-6 flex flex-col gap-5 text-center animate-pop">
+      <h2 class="font-royal text-4xl font-bold text-amber-300">🏆 Classifica Finale 🏆</h2>
+      <div id="podio-list" class="flex flex-col gap-2.5"></div>
+      <button id="btn-close-podio" class="lim-btn px-6 py-2.5 bg-amber-500 text-slate-950 font-extrabold mx-auto">Chiudi</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // ===== AUDIO SINTETIZZATO =====
+    let audioEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.14, type = "sine", vol = 0.12) {
+      if (!audioEnabled || !AudioCtx) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = vol;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.stop(audioCtx.currentTime + duration);
+    }
+    const playOk = () => { playTone(523, 0.12); setTimeout(() => playTone(659, 0.14), 90); setTimeout(() => playTone(784, 0.22), 180); };
+    const playErr = () => { playTone(220, 0.18, "sawtooth", 0.08); setTimeout(() => playTone(185, 0.24, "sawtooth", 0.08), 110); };
+
+    // ===== NEVE LEGGERA SU CANVAS =====
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.6 + 1,
+        s: Math.random() * 0.8 + 0.35
+      }));
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      flakes.forEach(f => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.s;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      });
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    // ===== STATO SQUADRE =====
+    let teams = [
+      { name: "Renne Atomiche", score: 0 },
+      { name: "Elfi di Mendeleev", score: 0 },
+      { name: "Stelle Polari", score: 0 },
+      { name: "Cristalli di Neve", score: 0 }
+    ];
+    let activeTeamIdx = 0;
+    let namesLocked = false;
+
+    const teamsContainer = document.getElementById("teams-container");
+    function renderTeams() {
+      teamsContainer.innerHTML = "";
+      teams.forEach((t, i) => {
+        const card = document.createElement("div");
+        card.className = `inner-surface rounded-2xl p-2.5 flex flex-col gap-1.5 cursor-pointer transition ${i === activeTeamIdx ? "active-team-glow border-2 border-amber-400" : ""}`;
+        card.addEventListener("click", (e) => {
+          if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+          activeTeamIdx = i;
+          renderTeams();
+        });
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = t.name;
+        input.disabled = namesLocked;
+        input.className = "bg-transparent font-extrabold text-sm sm:text-base focus:outline-none focus:border-b border-amber-400 w-full";
+        input.addEventListener("input", () => { teams[i].name = input.value; });
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between";
+        const scoreEl = document.createElement("span");
+        scoreEl.className = "font-mono-chem text-2xl font-black text-amber-300";
+        scoreEl.textContent = t.score;
+
+        const btns = document.createElement("div");
+        btns.className = "flex gap-1";
+        [-1, 1, 3].forEach(delta => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+          b.className = `lim-btn px-2 py-0.5 text-xs font-extrabold rounded-lg ${delta < 0 ? "bg-rose-600/40 text-rose-200" : "bg-emerald-600/50 text-white"}`;
+          b.style.minHeight = "28px";
+          b.addEventListener("click", () => {
+            teams[i].score = Math.max(0, teams[i].score + delta);
+            renderTeams();
+          });
+          btns.appendChild(b);
+        });
+        row.append(scoreEl, btns);
+        card.append(input, row);
+        teamsContainer.appendChild(card);
+      });
+    }
+
+    window.aggiungiPuntiSquadra = (indiceSquadra, punti) => {
+      if (teams[indiceSquadra]) {
+        teams[indiceSquadra].score += punti;
+        playOk();
+        renderTeams();
+      }
+    };
+
+    document.getElementById("btn-lock-names").addEventListener("click", (e) => {
+      namesLocked = !namesLocked;
+      e.target.textContent = namesLocked ? "🔒 Nomi Protetti" : "🔓 Nomi Sbloccati";
+      renderTeams();
+    });
+    document.getElementById("btn-add-team").addEventListener("click", () => {
+      if (teams.length < 6) {
+        teams.push({ name: `Squadra ${teams.length + 1}`, score: 0 });
+        renderTeams();
+      }
+    });
+    document.getElementById("btn-reset-scores").addEventListener("click", () => {
+      teams.forEach(t => t.score = 0);
+      renderTeams();
+    });
+
+    // ===== REGIA LIM =====
+    const themes = [
+      { cls: "theme-dark", label: "🎨 Tema: Gala" },
+      { cls: "theme-lab", label: "🧪 Tema: Lab" },
+      { cls: "theme-light", label: "☀️ Tema: Chiaro" }
+    ];
+    let themeIdx = 0;
+    document.getElementById("btn-theme").addEventListener("click", (e) => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.body.className = themes[themeIdx].cls;
+      e.target.textContent = themes[themeIdx].label;
+    });
+    document.getElementById("btn-audio").addEventListener("click", (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? "🔊 Audio ON" : "🔇 Audio OFF";
+    });
+    document.getElementById("btn-fullscreen").addEventListener("click", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {
+          document.body.classList.toggle("lim-expanded-fs");
+        });
+      } else {
+        document.body.classList.toggle("lim-expanded-fs");
+      }
+    });
+
+    // Timer
+    let timeLeft = 45;
+    let timerId = null;
+    const timerDisplay = document.getElementById("timer-display");
+    const btnTimerToggle = document.getElementById("btn-timer-toggle");
+    btnTimerToggle.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId); timerId = null; btnTimerToggle.textContent = "▶";
+      } else {
+        btnTimerToggle.textContent = "⏸";
+        timerId = setInterval(() => {
+          timeLeft--;
+          timerDisplay.textContent = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timerId); timerId = null; btnTimerToggle.textContent = "▶"; playErr();
+          }
+        }, 1000);
+      }
+    });
+    document.getElementById("btn-timer-reset").addEventListener("click", () => {
+      clearInterval(timerId); timerId = null; timeLeft = 45;
+      timerDisplay.textContent = timeLeft; btnTimerToggle.textContent = "▶";
+    });
+
+    // Podio
+    const podioModal = document.getElementById("podio-modal");
+    document.getElementById("btn-podio").addEventListener("click", () => {
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      const medals = ["🥇", "🥈", "🥉", "4°", "5°", "6°"];
+      document.getElementById("podio-list").innerHTML = sorted
+        .map((t, i) => `<div class="inner-surface rounded-2xl px-4 py-3 flex justify-between items-center font-extrabold text-lg"><span>${medals[i] || ""} ${t.name}</span><span class="font-mono-chem text-amber-300">${t.score} pt</span></div>`)
+        .join("");
+      podioModal.classList.remove("hidden");
+      podioModal.classList.add("flex");
+      playOk();
+    });
+    document.getElementById("btn-close-podio").addEventListener("click", () => {
+      podioModal.classList.add("hidden");
+      podioModal.classList.remove("flex");
+    });
+
+    // Tab Navigation
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = "tab-btn lim-btn px-4 py-2 font-bold text-sm inner-surface";
+        });
+        btn.className = "tab-btn lim-btn px-4 py-2 font-extrabold text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-lg";
+      });
+    });
+
+    // ===== TAB 1: IDENTIKIT ELEMENTI Z=1..36 =====
+    const schedeZ1a20 = [
+      { nome: "Idrogeno", simbolo: "H", z: 1, indizi: ["1° indizio: È l'elemento più leggero e più abbondante dell'Universo; a temperatura ambiente è un gas.", "2° indizio: Si trova nel 1° periodo e nel gruppo 1 (I A) della Tavola Periodica, ma è un non metallo.", "3° indizio: Ha numero atomico Z = 1 e simbolo chimico H."] },
+      { nome: "Elio", simbolo: "He", z: 2, indizi: ["1° indizio: È un gas nobile molto leggero e non infiammabile, usato per gonfiare palloni aerostatici.", "2° indizio: Si trova nel 1° periodo e nel gruppo 18 (VIII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 2 e simbolo chimico He."] },
+      { nome: "Litio", simbolo: "Li", z: 3, indizi: ["1° indizio: È il metallo solido più leggero, molto usato nelle batterie ricaricabili di smartphone e auto elettriche.", "2° indizio: È un metallo alcalino del 2° periodo e del gruppo 1 (I A).", "3° indizio: Ha numero atomico Z = 3 e simbolo chimico Li."] },
+      { nome: "Berillio", simbolo: "Be", z: 4, indizi: ["1° indizio: È un metallo leggero e resistente, utilizzato in leghe speciali per l'industria aerospaziale.", "2° indizio: È un metallo alcalino-terroso del 2° periodo e del gruppo 2 (II A).", "3° indizio: Ha numero atomico Z = 4 e simbolo chimico Be."] },
+      { nome: "Boro", simbolo: "B", z: 5, indizi: ["1° indizio: È un semimetallo (metalloide) impiegato per produrre il vetro borosilicato resistente agli sbalzi termici.", "2° indizio: Si trova nel 2° periodo e nel gruppo 13 (III A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 5 e simbolo chimico B."] },
+      { nome: "Carbonio", simbolo: "C", z: 6, indizi: ["1° indizio: È l'elemento alla base della chimica organica e forma due solidi molto diversi: grafite e diamante.", "2° indizio: È un non metallo del 2° periodo e del gruppo 14 (IV A).", "3° indizio: Ha numero atomico Z = 6 e simbolo chimico C."] },
+      { nome: "Azoto", simbolo: "N", z: 7, indizi: ["1° indizio: È un gas che costituisce circa il 78% dell'aria che respiriamo.", "2° indizio: È un non metallo del 2° periodo e del gruppo 15 (V A).", "3° indizio: Ha numero atomico Z = 7 e simbolo chimico N."] },
+      { nome: "Ossigeno", simbolo: "O", z: 8, indizi: ["1° indizio: È un non metallo gassoso fondamentale per la respirazione e la combustione.", "2° indizio: Si trova nel 2° periodo e nel gruppo 16 (VI A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 8 e simbolo chimico O."] },
+      { nome: "Fluoro", simbolo: "F", z: 9, indizi: ["1° indizio: È l'alogeno più leggero; i suoi composti si trovano spesso nei dentifrici per proteggere lo smalto.", "2° indizio: Si trova nel 2° periodo e nel gruppo 17 (VII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 9 e simbolo chimico F."] },
+      { nome: "Neon", simbolo: "Ne", z: 10, indizi: ["1° indizio: È un gas nobile noto per emettere una luce rosso-arancio brillante nelle insegne luminose.", "2° indizio: Si trova nel 2° periodo e nel gruppo 18 (VIII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 10 e simbolo chimico Ne."] },
+      { nome: "Sodio", simbolo: "Na", z: 11, indizi: ["1° indizio: È un metallo alcalino tenero e molto reattivo, conservato sotto olio; insieme al cloro forma il sale da cucina.", "2° indizio: Si trova nel 3° periodo e nel gruppo 1 (I A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 11 e il suo simbolo (Na) deriva dal latino natrium."] },
+      { nome: "Magnesio", simbolo: "Mg", z: 12, indizi: ["1° indizio: È un metallo leggero presente anche nella clorofilla delle piante.", "2° indizio: È un metallo alcalino-terroso del 3° periodo e del gruppo 2 (II A).", "3° indizio: Ha numero atomico Z = 12 e simbolo chimico Mg."] },
+      { nome: "Alluminio", simbolo: "Al", z: 13, indizi: ["1° indizio: È un metallo leggero, resistente alla corrosione e riciclabile, molto usato per lattine e pellicole alimentari.", "2° indizio: Si trova nel 3° periodo e nel gruppo 13 (III A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 13 e simbolo chimico Al."] },
+      { nome: "Silicio", simbolo: "Si", z: 14, indizi: ["1° indizio: È un semimetallo abbondante nella sabbia e fondamentale per microchip e pannelli solari.", "2° indizio: Si trova nel 3° periodo e nel gruppo 14 (IV A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 14 e simbolo chimico Si."] },
+      { nome: "Fosforo", simbolo: "P", z: 15, indizi: ["1° indizio: È un non metallo presente nel DNA, nelle ossa e nella testa dei fiammiferi.", "2° indizio: Si trova nel 3° periodo e nel gruppo 15 (V A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 15 e simbolo chimico P."] },
+      { nome: "Zolfo", simbolo: "S", z: 16, indizi: ["1° indizio: È un non metallo solido di colore giallo vivo, tipico delle aree vulcaniche.", "2° indizio: Si trova nel 3° periodo e nel gruppo 16 (VI A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 16 e simbolo chimico S."] },
+      { nome: "Cloro", simbolo: "Cl", z: 17, indizi: ["1° indizio: È un alogeno noto per l'uso nella disinfezione dell'acqua delle piscine.", "2° indizio: Si trova nel 3° periodo e nel gruppo 17 (VII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 17 e simbolo chimico Cl."] },
+      { nome: "Argon", simbolo: "Ar", z: 18, indizi: ["1° indizio: È il gas nobile più abbondante nell'atmosfera terrestre (circa 0,9%).", "2° indizio: Si trova nel 3° periodo e nel gruppo 18 (VIII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 18 e simbolo chimico Ar."] },
+      { nome: "Potassio", simbolo: "K", z: 19, indizi: ["1° indizio: È un metallo alcalino molto reattivo; come ione è importante per i muscoli e si trova spesso nelle banane.", "2° indizio: Si trova nel 4° periodo e nel gruppo 1 (I A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 19 e il suo simbolo (K) deriva dal latino kalium."] },
+      { nome: "Calcio", simbolo: "Ca", z: 20, indizi: ["1° indizio: È un metallo alcalino-terroso fondamentale per la struttura di ossa, denti e gusci d'uovo.", "2° indizio: Si trova nel 4° periodo e nel gruppo 2 (II A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 20 e simbolo chimico Ca."] }
+    ];
+
+    const schedeZ21a36 = [
+      { nome: "Scandio", simbolo: "Sc", z: 21, indizi: ["1° indizio: È un metallo di transizione leggero e raro, usato talvolta in leghe con l'alluminio per attrezzature sportive.", "2° indizio: Si trova nel 4° periodo e nel gruppo 3 della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 21 e simbolo chimico Sc."] },
+      { nome: "Titanio", simbolo: "Ti", z: 22, indizi: ["1° indizio: È un metallo molto resistente, leggero e anticorrosione, usato in telai, protesi e aerospazio.", "2° indizio: È un metallo di transizione del 4° periodo e del gruppo 4.", "3° indizio: Ha numero atomico Z = 22 e simbolo chimico Ti."] },
+      { nome: "Vanadio", simbolo: "V", z: 23, indizi: ["1° indizio: È un metallo di transizione impiegato soprattutto per rendere gli acciai più robusti e tenaci.", "2° indizio: Si trova nel 4° periodo e nel gruppo 5 della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 23 e simbolo chimico V."] },
+      { nome: "Cromo", simbolo: "Cr", z: 24, indizi: ["1° indizio: È un metallo lucido e resistente alla corrosione, usato per cromature e acciai inossidabili.", "2° indizio: È un metallo di transizione del 4° periodo e del gruppo 6.", "3° indizio: Ha numero atomico Z = 24 e simbolo chimico Cr."] },
+      { nome: "Manganese", simbolo: "Mn", z: 25, indizi: ["1° indizio: È un metallo di transizione fondamentale nella produzione dell'acciaio e presente in alcune batterie.", "2° indizio: Si trova nel 4° periodo e nel gruppo 7 della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 25 e simbolo chimico Mn."] },
+      { nome: "Ferro", simbolo: "Fe", z: 26, indizi: ["1° indizio: È uno dei metalli più usati al mondo (base della ghisa e dell'acciaio) ed è essenziale nell'emoglobina.", "2° indizio: È un metallo di transizione del 4° periodo e del gruppo 8.", "3° indizio: Ha numero atomico Z = 26 e il suo simbolo (Fe) deriva dal latino ferrum."] },
+      { nome: "Cobalto", simbolo: "Co", z: 27, indizi: ["1° indizio: È un metallo noto per i pigmenti blu intensi e per l'uso in leghe magnetiche e batterie.", "2° indizio: È un metallo di transizione del 4° periodo e del gruppo 9.", "3° indizio: Ha numero atomico Z = 27 e simbolo chimico Co."] },
+      { nome: "Nichel", simbolo: "Ni", z: 28, indizi: ["1° indizio: È un metallo bianco-argenteo resistente alla corrosione, usato in monete, leghe e accumulatori.", "2° indizio: È un metallo di transizione del 4° periodo e del gruppo 10.", "3° indizio: Ha numero atomico Z = 28 e simbolo chimico Ni."] },
+      { nome: "Rame", simbolo: "Cu", z: 29, indizi: ["1° indizio: È un metallo rossastro con ottima conducibilità elettrica e termica, usato per cavi e tubature.", "2° indizio: Si trova nel 4° periodo e nel gruppo 11 della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 29 e il suo simbolo (Cu) deriva dal latino cuprum."] },
+      { nome: "Zinco", simbolo: "Zn", z: 30, indizi: ["1° indizio: È usato per zincare il ferro contro la ruggine e, insieme al rame, forma l'ottone.", "2° indizio: Si trova nel 4° periodo e nel gruppo 12 della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 30 e simbolo chimico Zn."] },
+      { nome: "Gallio", simbolo: "Ga", z: 31, indizi: ["1° indizio: È un metallo che fonde poco sopra temperatura ambiente (circa 30 °C), tanto da sciogliersi in mano.", "2° indizio: Si trova nel 4° periodo e nel gruppo 13 (III A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 31 e simbolo chimico Ga."] },
+      { nome: "Germanio", simbolo: "Ge", z: 32, indizi: ["1° indizio: È un semimetallo (metalloide) semiconduttore, usato in ottica a infrarossi e fibre ottiche.", "2° indizio: Si trova nel 4° periodo e nel gruppo 14 (IV A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 32 e simbolo chimico Ge."] },
+      { nome: "Arsenico", simbolo: "As", z: 33, indizi: ["1° indizio: È un semimetallo storicamente noto per la tossicità di molti suoi composti.", "2° indizio: Si trova nel 4° periodo e nel gruppo 15 (V A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 33 e simbolo chimico As."] },
+      { nome: "Selenio", simbolo: "Se", z: 34, indizi: ["1° indizio: È un non metallo con proprietà fotoconduttive, presente in tracce anche nell'organismo.", "2° indizio: Si trova nel 4° periodo e nel gruppo 16 (VI A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 34 e simbolo chimico Se."] },
+      { nome: "Bromo", simbolo: "Br", z: 35, indizi: ["1° indizio: È l'unico alogeno liquido (rosso-bruno) a temperatura ambiente e pressione ordinaria.", "2° indizio: Si trova nel 4° periodo e nel gruppo 17 (VII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 35 e simbolo chimico Br."] },
+      { nome: "Kripton", simbolo: "Kr", z: 36, indizi: ["1° indizio: È un gas nobile impiegato in alcune lampade speciali e sistemi di illuminazione.", "2° indizio: Si trova nel 4° periodo e nel gruppo 18 (VIII A) della Tavola Periodica.", "3° indizio: Ha numero atomico Z = 36 e simbolo chimico Kr."] }
+    ];
+
+    let schedeElementi = [...schedeZ1a20, ...schedeZ21a36];
+    let idxScheda = 0, idxIndizio = 0, risolto = false, puntiAssegnati = false;
+
+    const elSchedaAtt = document.getElementById("scheda-attuale-num");
+    const elSchedaTot = document.getElementById("scheda-totale-num");
+    const elNumAttuale = document.getElementById("indizio-attuale-num");
+    const elNumTotale = document.getElementById("indizio-totale-num");
+    const elPunti = document.getElementById("punti-disponibili");
+    const elTestoIndizio = document.getElementById("indizio-testo-box");
+    const elListaBox = document.getElementById("indizi-svelati-lista");
+    const elListaUl = document.getElementById("indizi-svelati-ul");
+    const elInput = document.getElementById("input-nome-elemento");
+    const elFeedback = document.getElementById("feedback-elemento");
+    const elAssegnaBox = document.getElementById("assegna-punti-box");
+    const elPuntiDaAssegnare = document.getElementById("punti-da-assegnare");
+    const elAssegnaBottoni = document.getElementById("assegna-punti-bottoni");
+    const btnVerifica = document.getElementById("btn-verifica-elemento");
+    const btnProssimoIndizio = document.getElementById("btn-prossimo-indizio");
+    const boxPrincipale = document.getElementById("elemento-indizi-box");
+
+    const normalizza = (s) => (s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const puntiCorrenti = () => [3, 2, 1][Math.min(idxIndizio, 2)];
+
+    function aggiornaStorico() {
+      const prec = schedeElementi[idxScheda].indizi.slice(0, idxIndizio);
+      if (!prec.length) { elListaBox.classList.add("hidden"); elListaUl.innerHTML = ""; return; }
+      elListaBox.classList.remove("hidden");
+      elListaUl.innerHTML = prec.map(t => `<li class="inner-surface rounded-lg px-3 py-2 opacity-85">${t}</li>`).join("");
+    }
+
+    function mostraBottoniAssegnaPunti(punti) {
+      puntiAssegnati = false;
+      elPuntiDaAssegnare.textContent = String(punti);
+      elAssegnaBottoni.innerHTML = "";
+      teams.forEach((t, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "lim-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 text-xs sm:text-sm font-bold";
+        b.textContent = `${t.name} (+${punti})`;
+        b.addEventListener("click", () => {
+          if (puntiAssegnati) return;
+          puntiAssegnati = true;
+          window.aggiungiPuntiSquadra(idx, punti);
+          elAssegnaBottoni.querySelectorAll("button").forEach(btn => btn.disabled = true);
+          mostraFeedback("ok", `Assegnati +${punti} pt a ${t.name}! Pronto per il prossimo elemento.`);
+        });
+        elAssegnaBottoni.appendChild(b);
+      });
+      elAssegnaBox.classList.remove("hidden");
+      elAssegnaBox.classList.add("flex");
+    }
+
+    function mostraFeedback(tipo, testo) {
+      elFeedback.classList.remove("hidden");
+      if (tipo === "ok") {
+        elFeedback.className = "rounded-xl p-3.5 text-sm sm:text-base font-bold animate-pop bg-emerald-600/25 border border-emerald-400 text-emerald-200";
+      } else if (tipo === "err") {
+        elFeedback.className = "rounded-xl p-3.5 text-sm sm:text-base font-bold animate-pop bg-rose-600/25 border border-rose-400 text-rose-200";
+        boxPrincipale.classList.remove("animate-shake"); void boxPrincipale.offsetWidth; boxPrincipale.classList.add("animate-shake");
+      } else {
+        elFeedback.className = "rounded-xl p-3.5 text-sm sm:text-base font-bold animate-pop bg-amber-500/20 border border-amber-400 text-amber-200";
+      }
+      elFeedback.textContent = testo;
+    }
+
+    function renderScheda() {
+      const scheda = schedeElementi[idxScheda];
+      risolto = false; puntiAssegnati = false;
+      elSchedaAtt.textContent = String(idxScheda + 1);
+      elSchedaTot.textContent = String(schedeElementi.length);
+      elNumAttuale.textContent = String(idxIndizio + 1);
+      elNumTotale.textContent = String(scheda.indizi.length);
+      elPunti.textContent = String(puntiCorrenti());
+      elTestoIndizio.textContent = scheda.indizi[idxIndizio];
+      aggiornaStorico();
+      elInput.value = ""; btnVerifica.disabled = false;
+      btnProssimoIndizio.disabled = idxIndizio >= scheda.indizi.length - 1;
+      elFeedback.className = "hidden"; elAssegnaBox.classList.add("hidden"); elAssegnaBox.classList.remove("flex");
+    }
+
+    function vaiIndizioSuccessivo(msgExtra = "") {
+      const scheda = schedeElementi[idxScheda];
+      if (idxIndizio < scheda.indizi.length - 1) {
+        idxIndizio++;
+        elNumAttuale.textContent = String(idxIndizio + 1);
+        elPunti.textContent = String(puntiCorrenti());
+        elTestoIndizio.textContent = scheda.indizi[idxIndizio];
+        aggiornaStorico();
+        btnProssimoIndizio.disabled = idxIndizio >= scheda.indizi.length - 1;
+        if (msgExtra) mostraFeedback("err", `${msgExtra} Ecco l'indizio ${idxIndizio + 1}!`);
+        elInput.value = ""; elInput.focus();
+      } else {
+        mostraFeedback("err", `${msgExtra ? msgExtra + " " : ""}Hai già visto tutti gli indizi!`);
+      }
+    }
+
+    function verificaRisposta() {
+      if (risolto) return;
+      const tent = normalizza(elInput.value);
+      if (!tent) { mostraFeedback("info", "Scrivi prima il nome di un elemento chimico."); return; }
+      const scheda = schedeElementi[idxScheda];
+      if (tent === normalizza(scheda.nome)) {
+        const pts = puntiCorrenti();
+        risolto = true; btnVerifica.disabled = true; btnProssimoIndizio.disabled = true;
+        playOk();
+        mostraFeedback("ok", `Esatto! È ${scheda.nome} (${scheda.simbolo}, Z = ${scheda.z}) — +${pts} pt.`);
+        mostraBottoniAssegnaPunti(pts);
+      } else {
+        playErr();
+        if (idxIndizio < scheda.indizi.length - 1) vaiIndizioSuccessivo(`"${elInput.value.trim()}" non è corretto.`);
+        else mostraFeedback("err", `"${elInput.value.trim()}" non è corretto, e non ci sono altri indizi.`);
+      }
+    }
+
+    btnVerifica.addEventListener("click", verificaRisposta);
+    elInput.addEventListener("keydown", e => { if (e.key === "Enter") verificaRisposta(); });
+    btnProssimoIndizio.addEventListener("click", () => vaiIndizioSuccessivo());
+    document.getElementById("btn-svela-soluzione").addEventListener("click", () => {
+      const s = schedeElementi[idxScheda];
+      risolto = true; btnVerifica.disabled = true; btnProssimoIndizio.disabled = true;
+      elAssegnaBox.classList.add("hidden"); elAssegnaBox.classList.remove("flex");
+      mostraFeedback("info", `Elemento: ${s.nome} (${s.simbolo}) — Numero atomico Z = ${s.z}.`);
+    });
+    document.getElementById("btn-mischia-elementi").addEventListener("click", () => {
+      for (let i = schedeElementi.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [schedeElementi[i], schedeElementi[j]] = [schedeElementi[j], schedeElementi[i]];
+      }
+      idxScheda = 0; idxIndizio = 0; renderScheda();
+      mostraFeedback("info", "Mazzo mescolato! Buon torneo.");
+    });
+    document.getElementById("btn-prec-elemento").addEventListener("click", () => {
+      idxScheda = (idxScheda - 1 + schedeElementi.length) % schedeElementi.length;
+      idxIndizio = 0; renderScheda();
+    });
+    document.getElementById("btn-nuovo-elemento").addEventListener("click", () => {
+      idxScheda = (idxScheda + 1) % schedeElementi.length;
+      idxIndizio = 0; renderScheda();
+    });
+
+    // ===== TAB 2: QUIZ LAMPO =====
+    const quizData = [
+      { q: "Qual è il simbolo chimico del Sodio?", opts: ["So", "Na", "S", "Sd"], ans: 1 },
+      { q: "Quale gas costituisce circa il 78% dell'aria?", opts: ["Ossigeno", "Argon", "Azoto", "Anidride carbonica"], ans: 2 },
+      { q: "Quale di questi elementi è un alogeno liquido a temperatura ambiente?", opts: ["Cloro", "Bromo", "Fluoro", "Iodio"], ans: 1 },
+      { q: "Il simbolo chimico K indica il:", opts: ["Kripton", "Calcio", "Potassio", "Carbonio"], ans: 2 },
+      { q: "Quale numero atomico ha il Carbonio?", opts: ["6", "8", "12", "14"], ans: 0 },
+      { q: "Il simbolo Fe del Ferro deriva dal latino:", opts: ["Ferrum", "Ferrite", "Fermio", "Ferreus"], ans: 0 },
+      { q: "Quale gas nobile si trova nel 1° periodo?", opts: ["Neon", "Argon", "Elio", "Kripton"], ans: 2 },
+      { q: "Il rame (Cu) insieme allo zinco (Zn) forma:", opts: ["Bronzo", "Acciaio", "Ghisa", "Ottone"], ans: 3 }
+    ];
+    let qIdx = 0;
+    const shapes = ["▲", "◆", "●", "■"];
+    const shapeColors = ["bg-rose-600/85", "bg-sky-600/85", "bg-amber-600/85", "bg-emerald-600/85"];
+    function renderQuiz() {
+      const item = quizData[qIdx];
+      document.getElementById("quiz-idx").textContent = qIdx + 1;
+      document.getElementById("quiz-tot").textContent = quizData.length;
+      document.getElementById("quiz-question").textContent = item.q;
+      const fb = document.getElementById("quiz-feedback");
+      fb.className = "hidden";
+      const optsEl = document.getElementById("quiz-options");
+      optsEl.innerHTML = "";
+      item.opts.forEach((o, i) => {
+        const b = document.createElement("button");
+        b.className = `lim-btn ${shapeColors[i]} text-white p-4 rounded-2xl font-extrabold text-base sm:text-lg text-left flex items-center gap-3`;
+        b.innerHTML = `<span class="text-xl">${shapes[i]}</span><span>${o}</span>`;
+        b.addEventListener("click", () => {
+          optsEl.querySelectorAll("button").forEach(btn => btn.disabled = true);
+          fb.classList.remove("hidden");
+          if (i === item.ans) {
+            playOk();
+            teams[activeTeamIdx].score += 2; renderTeams();
+            fb.className = "rounded-xl p-3.5 font-bold bg-emerald-600/25 border border-emerald-400 text-emerald-200";
+            fb.textContent = `Esatto! +2 pt a ${teams[activeTeamIdx].name}!`;
+          } else {
+            playErr();
+            fb.className = "rounded-xl p-3.5 font-bold bg-rose-600/25 border border-rose-400 text-rose-200";
+            fb.textContent = `Sbagliato! La risposta corretta era: ${item.opts[item.ans]}.`;
+          }
+        });
+        optsEl.appendChild(b);
+      });
+    }
+    document.getElementById("btn-quiz-next").addEventListener("click", () => {
+      qIdx = (qIdx + 1) % quizData.length;
+      renderQuiz();
+    });
+
+    // ===== TAB 3: FLASH CARD 3D =====
+    const fcData = [
+      { sym: "H", name: "Idrogeno (Z=1)", desc: "Non metallo del 1° periodo, elemento più leggero dell'Universo." },
+      { sym: "He", name: "Elio (Z=2)", desc: "Gas nobile leggero e non infiammabile." },
+      { sym: "C", name: "Carbonio (Z=6)", desc: "Alla base della chimica organica (grafite e diamante)." },
+      { sym: "N", name: "Azoto (Z=7)", desc: "Costituisce circa il 78% dell'atmosfera terrestre." },
+      { sym: "O", name: "Ossigeno (Z=8)", desc: "Essenziale per la respirazione e la combustione." },
+      { sym: "Na", name: "Sodio (Z=11)", desc: "Metallo alcalino molto reattivo (da lat. natrium)." },
+      { sym: "Cl", name: "Cloro (Z=17)", desc: "Alogeno usato per disinfettare l'acqua." },
+      { sym: "K", name: "Potassio (Z=19)", desc: "Metallo alcalino del 4° periodo (da lat. kalium)." },
+      { sym: "Ca", name: "Calcio (Z=20)", desc: "Essenziale per ossa, denti e gusci d'uovo." },
+      { sym: "Fe", name: "Ferro (Z=26)", desc: "Metallo di transizione, base dell'acciaio ed emoglobina." },
+      { sym: "Cu", name: "Rame (Z=29)", desc: "Ottimo conduttore elettrico rossastro (da lat. cuprum)." },
+      { sym: "Br", name: "Bromo (Z=35)", desc: "Unico alogeno liquido a temperatura ambiente." }
+    ];
+    let fcIdx = 0;
+    const fcCard = document.getElementById("fc-card");
+    function renderFC() {
+      const f = fcData[fcIdx];
+      fcCard.classList.remove("flipped");
+      document.getElementById("fc-counter").textContent = `${fcIdx + 1}/${fcData.length}`;
+      document.getElementById("fc-front").textContent = f.sym;
+      document.getElementById("fc-back-title").textContent = f.name;
+      document.getElementById("fc-back-desc").textContent = f.desc;
+    }
+    document.getElementById("fc-wrapper").addEventListener("click", () => fcCard.classList.toggle("flipped"));
+    document.getElementById("btn-fc-prev").addEventListener("click", () => { fcIdx = (fcIdx - 1 + fcData.length) % fcData.length; renderFC(); });
+    document.getElementById("btn-fc-next").addEventListener("click", () => { fcIdx = (fcIdx + 1) % fcData.length; renderFC(); });
+
+    // ===== TAB 4: MEMORY SIMBOLI =====
+    const memPairs = [
+      { id: "na", sym: "Na", name: "Sodio" }, { id: "k", sym: "K", name: "Potassio" },
+      { id: "fe", sym: "Fe", name: "Ferro" }, { id: "cu", sym: "Cu", name: "Rame" },
+      { id: "br", sym: "Br", name: "Bromo" }, { id: "cl", sym: "Cl", name: "Cloro" },
+      { id: "c", sym: "C", name: "Carbonio" }, { id: "o", sym: "O", name: "Ossigeno" }
+    ];
+    let memFlipped = [], memMatches = 0, memLock = false;
+    function initMemory() {
+      const deck = [];
+      memPairs.forEach(p => {
+        deck.push({ id: p.id, label: p.sym, isSym: true });
+        deck.push({ id: p.id, label: p.name, isSym: false });
+      });
+      deck.sort(() => Math.random() - 0.5);
+      memFlipped = []; memMatches = 0; memLock = false;
+      document.getElementById("mem-matches").textContent = "0";
+      const grid = document.getElementById("memory-grid");
+      grid.innerHTML = "";
+      deck.forEach(card => {
+        const wrap = document.createElement("div");
+        wrap.className = "perspective-1000 h-28 cursor-pointer";
+        wrap.innerHTML = `
+          <div class="card-3d w-full h-full">
+            <div class="card-face absolute inset-0 rounded-2xl border-2 border-amber-300/80 flex items-center justify-center text-3xl bg-gradient-to-br from-emerald-800 to-emerald-950">🎁</div>
+            <div class="card-face card-back absolute inset-0 rounded-2xl border-2 border-amber-400 bg-slate-900 flex items-center justify-center p-2 font-extrabold text-center ${card.isSym ? "font-mono-chem text-3xl text-amber-300" : "text-lg text-white"}">${card.label}</div>
+          </div>`;
+        const inner = wrap.querySelector(".card-3d");
+        wrap.addEventListener("click", () => {
+          if (memLock || inner.classList.contains("flipped")) return;
+          inner.classList.add("flipped");
+          memFlipped.push({ id: card.id, inner });
+          if (memFlipped.length === 2) {
+            memLock = true;
+            const [a, b] = memFlipped;
+            if (a.id === b.id) {
+              playOk(); memMatches++;
+              document.getElementById("mem-matches").textContent = String(memMatches);
+              teams[activeTeamIdx].score += 1; renderTeams();
+              memFlipped = []; memLock = false;
+            } else {
+              playErr();
+              setTimeout(() => {
+                a.inner.classList.remove("flipped");
+                b.inner.classList.remove("flipped");
+                memFlipped = []; memLock = false;
+              }, 850);
+            }
+          }
+        });
+        grid.appendChild(wrap);
+      });
+    }
+    document.getElementById("btn-mem-reset").addEventListener("click", initMemory);
+
+    // ===== INIT =====
+    renderTeams();
+    renderScheda();
+    renderQuiz();
+    renderFC();
+    initMemory();
+  })();
+  </script>
+</body>
+</html>
